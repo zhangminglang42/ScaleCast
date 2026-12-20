@@ -43,7 +43,15 @@ def _load_statistics(path):
     return vectors("coarse", COARSE_VARS), vectors("regional", REGIONAL_VARS)
 
 
-def _predict(model, initial, trajectory, statistics, device, precision):
+def _clip_relative_humidity(prediction):
+    """Bound only the three relative humidity fields in a physical-units output frame."""
+    for name in ("r2", "r_500", "r_850"):
+        rh = prediction[REGIONAL_VARS.index(name)]
+        # Leave NaN and infinity intact so the writer rejects invalid forecasts.
+        np.clip(rh, 0.0, 100.0, out=rh, where=np.isfinite(rh))
+
+
+def _predict(model, initial, trajectory, statistics, device, precision, rh_policy):
     (global_mean, global_std), regional = statistics
     mean, std = (torch.from_numpy(v).to(device)[None] for v in regional)
     state = (torch.from_numpy(initial).to(device)[None] - mean) / std
@@ -58,6 +66,8 @@ def _predict(model, initial, trajectory, statistics, device, precision):
                 state = model(forcing, state).float()
             # The normalized state, in FP32, continues to the next lead.
             prediction = (state * std + mean)[0].cpu().numpy()
+        if rh_policy == "clip":
+            _clip_relative_humidity(prediction)
         yield prediction
         elapsed = monotonic() - start
         print(
@@ -67,14 +77,17 @@ def _predict(model, initial, trajectory, statistics, device, precision):
         )
 
 
-def run_forecast(*, model_dir, initial, forcing, driver, output, max_lead=72, device="cuda", precision=None):
-    """Produce one local NetCDF forecast using only t0 and the selected global forecast."""
+def run_forecast(*, model_dir, initial, forcing, driver, output, max_lead=72, device="cuda",
+                 precision=None, rh_policy="clip"):
+    """Forecast from t0 and global guidance. Set rh_policy='raw' for unbounded RH output."""
     model_dir = Path(model_dir)
     output = Path(output)
     if output.exists():
         raise FileExistsError(f"Choose a new forecast path. File exists at {output}")
     if device not in ("cpu", "cuda"):
         raise ValueError("device must be cpu or cuda")
+    if rh_policy not in ("clip", "raw"):
+        raise ValueError("rh_policy must be clip or raw")
     precision = precision or ("bf16" if device == "cuda" else "fp32")
     if precision not in ("bf16", "fp32") or (device == "cpu" and precision != "fp32"):
         raise ValueError("Use fp32 on CPU, or bf16 or fp32 on CUDA")
@@ -95,7 +108,7 @@ def run_forecast(*, model_dir, initial, forcing, driver, output, max_lead=72, de
         initial_state = start.at(0)
         print(
             f"Loading ScaleCast-CERRA | {driver} {trajectory.cadence} h | "
-            f"{start.initialization} UTC | {device} {precision} | +{max_lead} h",
+            f"{start.initialization} UTC | {device} {precision} | +{max_lead} h | RH output: {rh_policy}",
             flush=True,
         )
         model = load_model(model_path, device=device)
@@ -105,13 +118,14 @@ def run_forecast(*, model_dir, initial, forcing, driver, output, max_lead=72, de
             "grid_sha256": _digest(grids_path),
             "forcing_interval_hours": trajectory.cadence,
             "precision": precision,
+            "rh_policy": rh_policy,
             "recurrent_state": "fp32",
             "device": device,
         }
         write_fields(
             output, kind="forecast", driver=driver, initialization=start.initialization,
             latitude=regional.latitude, longitude=regional.longitude, lead_hours=trajectory.leads,
-            fields=_predict(model, initial_state, trajectory, statistics, device, precision),
+            fields=_predict(model, initial_state, trajectory, statistics, device, precision, rh_policy),
             attrs=attrs,
         )
     print(f"Saved forecast to {output}", flush=True)

@@ -61,6 +61,7 @@ def test_pair_by_timestamp_pool_by_pixels_and_save(tmp_path):
                      fields=[prediction], driver="hres", **attrs)
         write_fields(truths[-1], kind="truth", initialization=stamp, fields=[reference], **attrs)
     result = evaluate(forecasts, truths[::-1])
+    assert result["rh_policy"] is None  # Files without an explicit export policy remain readable.
     assert result["initializations"] == ["2022010100", "2022010200"]
     row = result["per_lead"][0]
     assert row["pixels"] == 3 and row["cases"] == 2
@@ -82,3 +83,20 @@ def test_pair_by_timestamp_pool_by_pixels_and_save(tmp_path):
         evaluate(forecasts[:1], truths[1:])
     with pytest.raises(ValueError, match="Missing forecast"):
         evaluate(forecasts, truths, max_lead=6)
+
+
+def test_evaluation_keeps_truth_and_separates_rh_policies(tmp_path):
+    lat, lon = np.meshgrid(np.linspace(61, 36, 512), np.linspace(-10, 31, 512), indexing="ij")
+    forecasts, truths = [], []
+    for stamp, policy in (("2022010100", "clip"), ("2022010200", "raw")):
+        grid = dict(initialization=stamp, lead_hours=[3], latitude=lat, longitude=lon)
+        forecasts.append(tmp_path / f"pred-{stamp}.nc")
+        truths.append(tmp_path / f"ref-{stamp}.nc")
+        write_fields(forecasts[-1], kind="forecast", driver="pangu", attrs={"rh_policy": policy},
+                     fields=[np.full((9, 512, 512), 100.0)], **grid)
+        write_fields(truths[-1], kind="truth", fields=[np.full((9, 512, 512), 100.125)], **grid)
+    report = evaluate(forecasts[:1], truths[:1])
+    assert report["rh_policy"] == "clip"
+    assert report["per_lead"][REGIONAL_VARS.index("r_500")]["bias"] == -0.125
+    with pytest.raises(ValueError, match="RH policy"):
+        evaluate(forecasts, truths)

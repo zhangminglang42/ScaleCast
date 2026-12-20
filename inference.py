@@ -17,6 +17,9 @@ def main():
     cli.add_argument("--max-lead", type=int, default=72, help="Final lead in hours, 3 to 72 by 3 (default 72)")
     cli.add_argument("--device", choices=("cuda", "cpu"), default="cuda", help="Default cuda")
     cli.add_argument("--precision", choices=("bf16", "fp32"), help="Default bf16 on CUDA and fp32 on CPU")
+    cli.add_argument("--rh-policy", choices=("clip", "raw"), default="clip",
+                     help="Limit exported relative humidity to 0–100%% (default) or keep raw values. "
+                          "Neither option changes the recurrent state.")
     args = cli.parse_args()
     try:
         run_forecast(**vars(args))

@@ -80,6 +80,12 @@ Use the 512 × 512 central CERRA grid at approximately 5.5 km spacing. Copy the 
 
 Relative humidity uses the percentage scale, so 80% is encoded as 80. Store geopotential in native units. Only the evaluator converts its errors to decametres by dividing by 98.0665.
 
+### Relative humidity in forecasts
+
+After denormalization, `inference.py` clips `r2`, `r_500` and `r_850` to [0, 100]% in the exported frame (`--rh-policy clip`, the default). Use `--rh-policy raw` or `run_forecast(..., rh_policy="raw")` to retain all finite predictions, including values outside this range. Both modes reject nonfinite forecasts. The recurrent state, initial analysis, global forcing and verification data remain unchanged.
+
+The evaluator scores the stored values directly. It records the forecast's `rh_policy` attribute in `metrics.json` and requires the same policy across initializations. Files without the attribute can be scored together in a separate run with `rh_policy` recorded as `null`.
+
 ## Model files
 
 | File | Contents |

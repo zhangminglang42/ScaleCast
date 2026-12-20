@@ -25,7 +25,8 @@ def _index(paths, kind):
 
 
 def _protocol(data):
-    keys = ("driver", "forcing_interval_hours", "precision", "device", "model_sha256", "normalization_sha256", "grid_sha256")
+    keys = ("driver", "forcing_interval_hours", "precision", "device", "rh_policy",
+            "model_sha256", "normalization_sha256", "grid_sha256")
     return {key: getattr(data, key) for key in keys}
 
 
@@ -50,7 +51,8 @@ def evaluate(forecast, truth, max_lead=None):
                 leads = pred.lead_hours if max_lead is None else tuple(range(3, max_lead + 1, 3))
             match_grid(pred, grid)
             if _protocol(pred) != protocol:
-                raise ValueError("Use a single driver, cadence, model, normalization, grid and precision per evaluation")
+                raise ValueError("Use a single driver, cadence, model, normalization, grid, device, "
+                                 "precision and RH policy per evaluation")
             if max_lead is None and pred.lead_hours != leads:
                 raise ValueError("Forecast horizons differ. Specify --max-lead for a common horizon")
             if min(pred.lead_hours[-1], ref.lead_hours[-1]) < leads[-1]:

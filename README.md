@@ -89,6 +89,8 @@ python visualize.py --forecast runs/forecast.nc --output runs/forecast.gif
 
 Use `--device cpu` for CPU inference. The NetCDF output contains 24 forecasts from +3 to +72 h.
 
+By default, ScaleCast limits relative humidity to 0–100% when saving the forecast. Add `--rh-policy raw` to `inference.py` to save the unmodified predictions. Both modes use the same internal state for the next step.
+
 ### 6. Compare with CERRA (optional)
 
 Only the initial regional analysis enters the forecast. After inference, download the 24 matching CERRA analyses (81.4 MiB) to compute errors and generate the comparison animation.

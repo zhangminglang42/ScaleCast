@@ -153,6 +153,7 @@ class Fields:
         self.initialization = getattr(nc, "initialization", None)
         self.driver = getattr(nc, "driver", None)
         self.precision = getattr(nc, "precision", None)
+        self.rh_policy = getattr(nc, "rh_policy", None)
         self.device = getattr(nc, "device", None)
         self.model_sha256 = getattr(nc, "model_sha256", None)
         self.normalization_sha256 = getattr(nc, "normalization_sha256", None)
