@@ -5,10 +5,8 @@ __pycache__/
 *.egg-info/
 runs/
 /ScaleCast-CERRA/
+.cache/huggingface/
 *.nc
-!/example/cerra_initial.nc
-!/example/pangu_forecast.nc
-!/example/cerra_target.nc
 *.npy
 *.pt
 *.pth

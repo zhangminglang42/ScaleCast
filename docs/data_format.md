@@ -4,7 +4,7 @@ A forecast uses one CERRA initial state, one global forecast cycle and a local m
 
 ## Run one cycle
 
-Follow the [setup and download instructions](../README.md#quick-start), then run these commands from the repository root. The example starts at 00 UTC on 6 November 2022.
+Follow steps 1–4 of the [quick start](../README.md#quick-start) to download and verify the model and the two [forecast inputs](../example/README.md). Run the forecast from the repository root. The example starts at 00 UTC on 6 November 2022.
 
 ```bash
 python inference.py \
@@ -13,14 +13,22 @@ python inference.py \
   --forcing example/pangu_forecast.nc \
   --driver pangu --max-lead 72 \
   --output runs/pangu/forecast.nc
+```
 
+On CUDA the model uses BF16 autocast and keeps the recurrent state in FP32. Use `--device cpu` or `--device cuda --precision fp32` for FP32 inference. To run a single step, use `--max-lead 3`. Choose a new output path for each run.
+
+### Optional evaluation
+
+After inference, download the matching CERRA analyses to score the forecast or [draw comparison maps](#compare-a-forecast-with-cerra).
+
+```bash
+hf download zhangming12/ScaleCast-CERRA example/cerra_target.nc --local-dir .
+python verify.py --evaluation
 python evaluate.py \
   --forecast runs/pangu/forecast.nc \
   --truth example/cerra_target.nc \
   --output runs/pangu/scores
 ```
-
-On CUDA the model uses BF16 autocast and keeps the recurrent state in FP32. Use `--device cpu` or `--device cuda --precision fp32` for FP32 inference. To run a single step, use `--max-lead 3`. Choose a new output path for each run.
 
 ## NetCDF files
 
@@ -121,7 +129,7 @@ For forecasts shorter than 30 h, use `per_lead.csv`. Choose a new directory for 
 
 ## Compare a forecast with CERRA
 
-After inference, use `python visualize.py --forecast runs/pangu/forecast.nc --truth example/cerra_target.nc --output runs/compare.gif`. For an individual image, add `--compare --lead 24` and select a PNG output. Omit `--truth` for a forecast-only animation or snapshot. For a single-variable PNG, pass `--truth`, `--variable` and `--lead` together.
+After inference, [download the verification file](#optional-evaluation) and run `python visualize.py --forecast runs/pangu/forecast.nc --truth example/cerra_target.nc --output runs/compare.gif`. For an individual image, add `--compare --lead 24` and select a PNG output. Omit `--truth` for a forecast-only animation or snapshot. For a single-variable PNG, pass `--truth`, `--variable` and `--lead` together.
 
 For the two-variable comparison, the grid and initialization must match and the reanalysis must cover every forecast lead. Both absolute maps share one scale per variable across the sequence. T2m appears in °C, with differences in K. Pressure and its differences appear in hPa. White isobars are traced at 4 hPa intervals on separately smoothed pressure fields (Gaussian σ = 4 cells, about 22 km). The shading, differences and spatial RMSE use unsmoothed values on the common valid mask.
 

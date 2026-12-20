@@ -37,11 +37,18 @@ See the [architecture guide](docs/architecture.md) for tensor shapes and the imp
 
 ## Quick start
 
-Run all commands from the repository root. The [example](example/README.md) includes the CERRA initial state, all 24 Pangu-Weather forecast steps and the corresponding CERRA analyses for evaluation.
+### 1. Clone the repository
 
-### 1. Set up the environment
+GitHub hosts the code and documentation. The [model](https://huggingface.co/zhangming12/ScaleCast-CERRA) and [example data](https://huggingface.co/zhangming12/ScaleCast-CERRA/tree/main/example) are on Hugging Face.
 
-Use Python 3.11. For GPU inference, install a [PyTorch build](https://pytorch.org/get-started/locally/) compatible with your CUDA driver.
+```bash
+git clone --depth 1 https://github.com/zhangminglang42/ScaleCast.git
+cd ScaleCast
+```
+
+### 2. Set up the environment
+
+Run the remaining commands from the repository root with Python 3.11. The `huggingface_hub` package provides the `hf` command. For GPU inference, use a [PyTorch build](https://pytorch.org/get-started/locally/) compatible with your CUDA driver.
 
 ```bash
 python -m venv .venv
@@ -50,16 +57,24 @@ python -m pip install -r requirements.txt
 python -m pip install huggingface_hub
 ```
 
-### 2. Download and verify the model
+### 3. Download the model
 
-Download the [ScaleCast-CERRA weights](https://huggingface.co/zhangming12/ScaleCast-CERRA), normalization statistics and grid coordinates into `ScaleCast-CERRA/`. The verification script checks the SHA-256 hashes of these files and both forecast inputs. If the repository requires authentication, run `hf auth login` with an account that has read access.
+Download the weights, normalization statistics and grid coordinates into `ScaleCast-CERRA/`. The files are public and can be downloaded without signing in.
 
 ```bash
-hf download zhangming12/ScaleCast-CERRA --local-dir ScaleCast-CERRA
+hf download zhangming12/ScaleCast-CERRA model.safetensors normalization.json static_fields.nc --local-dir ScaleCast-CERRA
+```
+
+### 4. Download and verify the forecast inputs
+
+The [72-hour example](example/README.md) needs one CERRA initial state and 24 Pangu-Weather forecast steps (44.9 MiB total). The `hf` command preserves the `example/` path under the current directory. The verification script checks the SHA-256 hashes of both inputs and all three model files.
+
+```bash
+hf download zhangming12/ScaleCast-CERRA example/cerra_initial.nc example/pangu_forecast.nc --local-dir .
 python verify.py
 ```
 
-### 3. Forecast and visualize
+### 5. Forecast and visualize
 
 ```bash
 python inference.py \
@@ -74,11 +89,12 @@ python visualize.py --forecast runs/forecast.nc --output runs/forecast.gif
 
 Use `--device cpu` for CPU inference. The NetCDF output contains 24 forecasts from +3 to +72 h.
 
-### 4. Compare with CERRA (optional)
+### 6. Compare with CERRA (optional)
 
-Only the initial regional analysis enters the forecast. The following commands use the later CERRA analyses to compute errors and generate the comparison animation.
+Only the initial regional analysis enters the forecast. After inference, download the 24 matching CERRA analyses (81.4 MiB) to compute errors and generate the comparison animation.
 
 ```bash
+hf download zhangming12/ScaleCast-CERRA example/cerra_target.nc --local-dir .
 python verify.py --evaluation
 python evaluate.py --forecast runs/forecast.nc --truth example/cerra_target.nc --output runs/scores
 python visualize.py --forecast runs/forecast.nc --truth example/cerra_target.nc --output runs/compare.gif
@@ -99,7 +115,7 @@ The model accepts 24 global fields on a 128 × 208 grid. Each forecast uses one 
 
 | Driver | Input schedule | Example data |
 | --- | --- | --- |
-| `pangu` | Supply forecasts every 3 h from +3 to +72 h. | Included |
+| `pangu` | Supply forecasts every 3 h from +3 to +72 h. | [Hugging Face](https://huggingface.co/zhangming12/ScaleCast-CERRA/tree/main/example) |
 | `graphcast` | Supply fields every 6 h from 0 to +72 h. ScaleCast interpolates intermediate steps linearly. | User supplied |
 | `hres` | Select every third hour from the hourly forecast. | User supplied |
 
