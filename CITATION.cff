@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite the ScaleCast paper when using this software."
+title: "ScaleCast"
+type: software
+url: "https://arxiv.org/abs/2610.12401"
+authors:
+  - {family-names: Li, given-names: Guowen}
+  - {family-names: Liu, given-names: Yang}
+  - {family-names: Wang, given-names: Yujie}
+  - {family-names: Sun, given-names: Qiuyan}
+  - {family-names: Liang, given-names: Haoyuan}
+  - {family-names: Zheng, given-names: Juepeng}
+  - {family-names: Cheng, given-names: Hong}
+  - {family-names: Fu, given-names: Haohuan}

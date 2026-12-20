@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+*.egg-info/
+runs/
+/ScaleCast-CERRA/
+*.nc
+!/example/cerra_initial.nc
+!/example/pangu_forecast.nc
+!/example/cerra_target.nc
+*.npy
+*.pt
+*.pth
+*.safetensors

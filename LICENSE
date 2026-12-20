@@ -1,0 +1,37 @@
+ScaleCast Non-Commercial License 1.0
+
+Copyright 2026 ScaleCast contributors
+
+1. Scope
+This license covers the original ScaleCast software and ScaleCast-CERRA trained
+parameters that their rights holders make available under this license. It does
+not relicense third-party components or datasets. Check their separate notices.
+
+2. Permission
+Subject to the conditions below, the rights holders grant you a non-exclusive,
+worldwide, royalty-free license to use, copy, modify, fine-tune and redistribute
+the covered materials for non-commercial purposes only. This includes publicly
+sharing modified code and fine-tuned model weights without seeking separate
+permission for each distribution.
+
+3. Conditions
+Keep the copyright, attribution and license notices, credit the ScaleCast
+authors and retain a copy of this full license with any redistribution. Clearly
+identify any modifications, including fine-tuning. Pass on the same terms and
+non-commercial restriction for the covered materials and their derivatives.
+Do not suggest that the original authors endorse your modifications.
+
+4. Commercial use
+Use primarily directed toward commercial advantage or monetary compensation,
+including incorporating the materials into a paid product or service, requires
+separate written permission from the applicable rights holders.
+
+5. No warranty
+The materials are provided as is, without warranties of any kind. To the extent
+allowed by law, the rights holders are not liable for damages arising from their
+use. Forecasts are research outputs and should not be used as official warnings.
+
+Attribution
+Guowen Li, Yang Liu, Yujie Wang, Qiuyan Sun, Haoyuan Liang, Juepeng Zheng,
+Hong Cheng and Haohuan Fu. Learning Kilometer-Scale Weather Prediction with
+Global-Regional Alignment. ICLR 2027. https://arxiv.org/abs/2610.12401
