@@ -2,9 +2,9 @@
 
 <p align="center"><strong>Learning Kilometer-Scale Weather Prediction with Global-Regional Alignment</strong></p>
 
-<p align="center">Guowen Li<sup>*</sup>, Yang Liu<sup>*</sup>, Yujie Wang, Qiuyan Sun, Haoyuan Liang, Juepeng Zheng<sup>†</sup>, Hong Cheng, Haohuan Fu<sup>†</sup></p>
+<p align="center">Guowen Li<sup>∗</sup>, Yang Liu<sup>∗</sup>, Yujie Wang, Qiuyan Sun, Haoyuan Liang, Juepeng Zheng<sup>†</sup>, Hong Cheng, Haohuan Fu<sup>†</sup></p>
 
-<p align="center"><sup>*</sup> Equal contribution &nbsp; · &nbsp; <sup>†</sup> Corresponding authors</p>
+<p align="center"><sup>∗</sup> Equal contribution &nbsp; · &nbsp; <sup>†</sup> Corresponding authors</p>
 
 <p align="center"><a href="https://openreview.net/forum?id=Y8YqOzxVNl"><b>Paper</b></a> &nbsp; · &nbsp; <a href="https://arxiv.org/abs/2610.12401">arXiv</a> &nbsp; · &nbsp; <a href="#quick-start">Quick start</a> &nbsp; · &nbsp; <a href="https://huggingface.co/zhangming12/ScaleCast-CERRA">Weights</a> &nbsp; · &nbsp; <a href="example/README.md">Example</a></p>
 
@@ -12,7 +12,7 @@ ScaleCast combines global forecasts with a regional initial state to predict **n
 
 ![ScaleCast forecast, CERRA reanalysis and signed errors for 2 m temperature and mean sea level pressure](assets/compare.gif)
 
-**North Atlantic low, 6–9 November 2022.** The forecast starts at 00 UTC on 6 November and uses Pangu-Weather guidance. The right column shows ScaleCast minus CERRA. Red indicates positive errors and blue indicates negative errors. Smoothing applies only to the white isobars.
+**North Atlantic low, 6–9 November 2022.** The forecast starts at 00 UTC on 6 November and uses Pangu-Weather guidance. The right column shows ScaleCast minus CERRA. Red indicates positive errors and blue indicates negative errors.
 
 [+24 h comparison](assets/compare_24h.png) · [+72 h comparison](assets/compare_72h.png) · [Forecast only](assets/forecast.gif)
 
