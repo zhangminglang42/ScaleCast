@@ -7,6 +7,34 @@ from safetensors.torch import save_file
 from scalecast.data import REGIONAL_VARS
 from scalecast.models import ScaleCast, load_model
 from scalecast.models.attention import _gather_context, _partition
+from scalecast.models.scalecast import RelativeHumidityBounds
+
+
+def test_rh_bounds_in_normalized_space():
+    bounds = RelativeHumidityBounds()
+    values = torch.tensor([-20., -1., 0., 1., 20., torch.nan, -torch.inf, torch.inf])
+    state = values.repeat(2, len(REGIONAL_VARS), 1, 1)
+    bounded = bounds(state)
+    for index, name in enumerate(REGIONAL_VARS):
+        expected = values.clone()
+        if name in ("r2", "r_500", "r_850"):
+            mean, std = RelativeHumidityBounds._defaults[name]
+            expected[[0, 4]] = (torch.tensor([0., 100.]) - mean) / std
+            physical = bounded[:, index, :, :5] * std + mean
+            assert physical.min() >= 0 and physical.max() <= 100
+        torch.testing.assert_close(bounded[:, index], expected.expand(2, 1, -1), equal_nan=True)
+    torch.testing.assert_close(state[0, 0, 0], values, equal_nan=True)
+
+
+def test_bound_after_residual_addition(monkeypatch):
+    with torch.device("meta"):
+        model = ScaleCast()
+    monkeypatch.setattr(model, "_increment", lambda coarse, state: torch.full_like(state, -2.0))
+    state = torch.ones(1, 9, 512, 512)
+    next_state = model(torch.zeros(1, 24, 128, 208), state)
+    # A negative change may exceed the lower bound while the updated state is in range.
+    assert torch.all(next_state == -1.0)
+    assert torch.all(state == 1.0)
 
 
 def test_model_shapes_and_state():

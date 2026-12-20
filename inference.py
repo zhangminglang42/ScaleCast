@@ -18,8 +18,8 @@ def main():
     cli.add_argument("--device", choices=("cuda", "cpu"), default="cuda", help="Default cuda")
     cli.add_argument("--precision", choices=("bf16", "fp32"), help="Default bf16 on CUDA and fp32 on CPU")
     cli.add_argument("--rh-policy", choices=("clip", "raw"), default="clip",
-                     help="Limit exported relative humidity to 0–100%% (default) or keep raw values. "
-                          "Neither option changes the recurrent state.")
+                     help="Bound model RH to 0–100%% before each feedback step (default) "
+                          "or use the unconstrained model trajectory.")
     args = cli.parse_args()
     try:
         run_forecast(**vars(args))

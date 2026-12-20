@@ -31,7 +31,7 @@ ScaleCast combines global forecasts with a regional initial state to predict **n
 
 ![ScaleCast training pipeline, global–regional conversion and window attention](assets/architecture.png)
 
-At each step, ScaleCast combines the current regional state and terrain with a global forecast valid three hours later. Each of the six GRAD blocks uses GRConv to align global and regional features, then applies local attention. The decoder predicts an increment for each regional field. Adding these increments to the current state gives the input for the next step.
+At each step, ScaleCast combines the current regional state and terrain with a global forecast valid three hours later. Each of the six GRAD blocks uses GRConv to align global and regional features, then applies local attention. The decoder predicts an increment for each regional field. The model adds these increments to the current state and bounds relative humidity before feeding the new state into the next step.
 
 See the [architecture guide](docs/architecture.md) for tensor shapes and the implementation of each module.
 
@@ -89,7 +89,7 @@ python visualize.py --forecast runs/forecast.nc --output runs/forecast.gif
 
 Use `--device cpu` for CPU inference. The NetCDF output contains 24 forecasts from +3 to +72 h.
 
-By default, ScaleCast limits relative humidity to 0–100% when saving the forecast. Add `--rh-policy raw` to `inference.py` to save the unmodified predictions. Both modes use the same internal state for the next step.
+By default, the model bounds relative humidity at 2 m, 500 hPa and 850 hPa to 0–100% at every step. The bounded state feeds the next forecast, so later predictions of other variables can also change. To reproduce the unconstrained trajectory used for the example maps above, add `--rh-policy raw` to the CUDA command.
 
 ### 6. Compare with CERRA (optional)
 

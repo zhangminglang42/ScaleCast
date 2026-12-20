@@ -82,9 +82,9 @@ Relative humidity uses the percentage scale, so 80% is encoded as 80. Store geop
 
 ### Relative humidity in forecasts
 
-After denormalization, `inference.py` clips `r2`, `r_500` and `r_850` to [0, 100]% in the exported frame (`--rh-policy clip`, the default). Use `--rh-policy raw` or `run_forecast(..., rh_policy="raw")` to retain all finite predictions, including values outside this range. Both modes reject nonfinite forecasts. The recurrent state, initial analysis, global forcing and verification data remain unchanged.
+With `--rh-policy clip` (default), `ScaleCast.forward` bounds `r2`, `r_500` and `r_850` to 0–100% after adding the decoder increment. The returned state feeds the next forecast. The NetCDF writer stores its denormalized values directly. To reproduce the unconstrained trajectory, use `--rh-policy raw` or `run_forecast(..., rh_policy="raw")`. Both modes reject nonfinite forecasts and leave the initial analysis, global forcing and verification data unchanged.
 
-The evaluator scores the stored values directly. It records the forecast's `rh_policy` attribute in `metrics.json` and requires the same policy across initializations. Files without the attribute can be scored together in a separate run with `rh_policy` recorded as `null`.
+The NetCDF attribute `rh_policy` records `state_clip` for bounded feedback and `raw` for unconstrained feedback. The evaluator scores the stored values directly, copies the policy to `metrics.json` and requires the same policy across initializations. Files without the attribute can be scored together in a separate run with `rh_policy` recorded as `null`.
 
 ## Model files
 
