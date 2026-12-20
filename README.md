@@ -1,12 +1,18 @@
 <h1 align="center">[ICLR 2027] ScaleCast</h1>
 
+<p align="center">
+  <a href="https://arxiv.org/abs/2610.12401"><img src="https://img.shields.io/badge/ScaleCast-arXiv-red" alt="ScaleCast arXiv"></a>
+  <a href="https://openreview.net/forum?id=Y8YqOzxVNl"><img src="https://img.shields.io/badge/ScaleCast-Paper-yellow" alt="ScaleCast Paper"></a>
+  <a href="https://huggingface.co/zhangming12/ScaleCast-CERRA"><img src="https://img.shields.io/badge/Hugging%20Face-Model-blue?logo=huggingface" alt="Hugging Face Model"></a>
+</p>
+
 <p align="center"><strong>Learning Kilometer-Scale Weather Prediction with Global-Regional Alignment</strong></p>
 
 <p align="center">Guowen Li<sup>∗</sup>, Yang Liu<sup>∗</sup>, Yujie Wang, Qiuyan Sun, Haoyuan Liang, Juepeng Zheng<sup>†</sup>, Hong Cheng, Haohuan Fu<sup>†</sup></p>
 
 <p align="center"><sup>∗</sup> Equal contribution &nbsp; · &nbsp; <sup>†</sup> Corresponding authors</p>
 
-<p align="center"><a href="https://openreview.net/forum?id=Y8YqOzxVNl"><b>Paper</b></a> &nbsp; · &nbsp; <a href="https://arxiv.org/abs/2610.12401">arXiv</a> &nbsp; · &nbsp; <a href="#quick-start">Quick start</a> &nbsp; · &nbsp; <a href="https://huggingface.co/zhangming12/ScaleCast-CERRA">Weights</a> &nbsp; · &nbsp; <a href="example/README.md">Example</a></p>
+<p align="center"><a href="#quick-start">Quick start</a> &nbsp; · &nbsp; <a href="example/README.md">Example</a></p>
 
 ScaleCast combines global forecasts with a regional initial state to predict **nine atmospheric fields over Europe** every three hours. The model runs on a 5.5 km grid and forecasts up to 72 hours ahead.
 
